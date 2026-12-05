@@ -1,0 +1,12 @@
+services:
+  autoclip:
+    build: .
+    env_file:
+      - .env
+    environment:
+      LOG_LEVEL: INFO
+    volumes:
+      - ./config.yaml:/app/config.yaml:ro
+      - ./data:/app/data
+      - ./work:/app/work
+    command: ["run"]

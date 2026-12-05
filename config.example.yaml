@@ -1,0 +1,67 @@
+# Copy to config.yaml and edit. Every value can also be overridden by env vars
+# (see README "Configuration"). Secrets belong in .env, not here.
+
+paths:
+  data_dir: data
+  work_dir: work
+  state_file: data/state.json
+
+download:
+  # yt-dlp format selector. 1080p max by default.
+  format: "bv*[height<=1080]+ba/b[height<=1080]/b"
+  # cookies_file: /root/cookies.txt
+  # For channels/playlists, limit how many entries are downloaded, e.g. "1-3".
+  # playlist_items: "1-3"
+  extra_args: []
+  write_subs: false
+
+clipping:
+  engine: auto            # auto | clipsai | whisper | fixed
+  min_seconds: 20
+  max_seconds: 90
+  max_clips: 5
+  language: en
+  whisper_model: base     # tiny/base/small/medium/large-v3
+  compute_type: int8
+  burn_captions: true
+  caption_preset: pop     # run `autoclip presets` for all styles
+  render_width: 1080
+  render_height: 1920
+  fit_mode: crop          # crop | blur | pad
+  crop_margin: 20
+  loudness_target: -16.0
+  crf: 20
+  preset: veryfast
+
+metadata:
+  hashtag_count: 5
+  custom_hashtags: ["shorts"]
+  max_title_chars: 90
+  use_llm: false
+  llm_model: gpt-4o-mini
+
+publishing:
+  provider: postiz
+  base_url: https://api.postiz.com
+  # api_key: set POSTIZ_API_KEY in .env instead
+  # Optional: pin exact channels. Otherwise platforms are matched by identifier.
+  integration_ids: []
+  platforms: ["youtube", "instagram", "tiktok"]
+  post_type: schedule     # now | schedule | draft
+  schedule_gap_minutes: 60
+  # start_at: "2026-12-04T09:00:00Z"
+  timezone: UTC
+  youtube_privacy: public
+  youtube_made_for_kids: "no"
+  tiktok_privacy: PUBLIC_TO_EVERYONE
+  tiktok_content_posting_method: DIRECT_POST
+  dry_run: true           # set false / POSTIZ_DRY_RUN=false to actually publish
+  strict_integrations: true
+  max_retries: 3
+
+# Direct video URLs, channels, playlists or local files.
+sources:
+  - "https://www.youtube.com/watch?v=VIDEO_ID"
+
+# Alternatively read one source per line from a file.
+# source_file: sources.txt

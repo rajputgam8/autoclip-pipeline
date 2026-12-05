@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>AutoClip Studio</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="/static/styles.css" />
+</head>
+<body>
+  <div class="bg-orbs"><span></span><span></span><span></span></div>
+
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-mark">AC</div>
+      <div>
+        <h1>AutoClip <span>Studio</span></h1>
+        <p>Download → clip → reframe → caption → publish</p>
+      </div>
+    </div>
+    <div id="health" class="health">
+      <span class="chip loading">checking environment…</span>
+    </div>
+  </header>
+
+  <main class="layout">
+    <!-- ---------------- New job ---------------- -->
+    <section class="panel form-panel">
+      <h2 class="panel-title">New clip job</h2>
+
+      <div class="tabs">
+        <button type="button" class="tab active" data-tab="url">Paste URL</button>
+        <button type="button" class="tab" data-tab="upload">Upload file</button>
+      </div>
+
+      <div id="tab-url" class="tab-body">
+        <label class="field">
+          <span>Video URL</span>
+          <input id="source-url" type="text" placeholder="https://www.youtube.com/watch?v=…" autocomplete="off" />
+          <small>YouTube / Vimeo / direct MP4 / playlists (via yt-dlp)</small>
+        </label>
+      </div>
+
+      <div id="tab-upload" class="tab-body hidden">
+        <label class="dropzone" id="dropzone">
+          <input id="file-input" type="file" accept="video/*" hidden />
+          <div class="dz-icon">↑</div>
+          <div class="dz-text"><strong>Choose a video</strong> or drag &amp; drop it here</div>
+          <div class="dz-file" id="dz-file">No file selected</div>
+        </label>
+        <div id="upload-progress" class="upload-progress hidden"><div class="bar"></div></div>
+      </div>
+
+      <div class="grid two">
+        <label class="field">
+          <span>Clip engine</span>
+          <select id="engine">
+            <option value="auto">Auto (best available)</option>
+            <option value="fixed">Fixed windows (no models)</option>
+            <option value="whisper">Whisper (transcript)</option>
+            <option value="clipsai">ClipsAI (speaker-aware)</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Caption preset</span>
+          <select id="preset"></select>
+        </label>
+      </div>
+
+      <div class="grid three">
+        <label class="field">
+          <span>Max clips</span>
+          <input id="max-clips" type="number" min="1" max="20" value="3" />
+        </label>
+        <label class="field">
+          <span>Min seconds</span>
+          <input id="min-seconds" type="number" min="1" max="600" value="20" />
+        </label>
+        <label class="field">
+          <span>Max seconds</span>
+          <input id="max-seconds" type="number" min="1" max="600" value="90" />
+        </label>
+      </div>
+
+      <div class="grid two">
+        <label class="field">
+          <span>Reframe mode</span>
+          <select id="fit-mode">
+            <option value="crop">Crop to 9:16</option>
+            <option value="blur">Blur background</option>
+            <option value="pad">Pad with bars</option>
+          </select>
+        </label>
+        <label class="field">
+          <span>Post type</span>
+          <select id="post-type">
+            <option value="draft">Draft</option>
+            <option value="schedule">Schedule</option>
+            <option value="now">Publish now</option>
+          </select>
+        </label>
+      </div>
+
+      <div class="field">
+        <span>Platforms</span>
+        <div class="platforms" id="platforms">
+          <label class="pill"><input type="checkbox" value="youtube" checked /> YouTube</label>
+          <label class="pill"><input type="checkbox" value="instagram" /> Instagram</label>
+          <label class="pill"><input type="checkbox" value="tiktok" /> TikTok</label>
+          <label class="pill"><input type="checkbox" value="x" /> X</label>
+          <label class="pill"><input type="checkbox" value="linkedin" /> LinkedIn</label>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <label class="switch"><input id="burn-captions" type="checkbox" checked /><span></span> Burn captions</label>
+        <label class="switch"><input id="dry-run" type="checkbox" checked /><span></span> Dry run (don't post)</label>
+      </div>
+
+      <button id="start-btn" class="primary-btn" type="button">
+        <span class="btn-label">Start clipping</span>
+        <span class="spinner hidden"></span>
+      </button>
+      <p id="form-error" class="form-error hidden"></p>
+    </section>
+
+    <!-- ---------------- Results ---------------- -->
+    <section class="panel result-panel">
+      <div class="result-head">
+        <h2 class="panel-title">Result</h2>
+        <span id="status-badge" class="badge idle">idle</span>
+      </div>
+
+      <div id="empty-state" class="empty">
+        <div class="empty-icon">🎬</div>
+        <p>Start a job to see live progress and rendered clips here.</p>
+      </div>
+
+      <div id="job-view" class="hidden">
+        <div class="progress-wrap">
+          <div class="progress-meta">
+            <span id="stage-label">queued</span>
+            <span id="progress-label">0%</span>
+          </div>
+          <div class="progress-track"><div id="progress-bar" class="progress-bar"></div></div>
+        </div>
+
+        <div id="stats" class="stats"></div>
+
+        <div class="tabs small">
+          <button type="button" class="tab active" data-rtab="clips">Clips</button>
+          <button type="button" class="tab" data-rtab="logs">Logs</button>
+        </div>
+
+        <div id="rtab-clips" class="rtab-body">
+          <div id="clips" class="clips"></div>
+          <p id="clips-empty" class="muted">Rendered clips will appear here.</p>
+        </div>
+
+        <div id="rtab-logs" class="rtab-body hidden">
+          <pre id="logs" class="logs"></pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <section class="panel history-panel">
+    <h2 class="panel-title">Recent jobs</h2>
+    <div id="history" class="history"><p class="muted">No jobs yet.</p></div>
+  </section>
+
+  <footer class="footer">
+    <span>AutoClip Studio · runs locally · built on yt-dlp, ClipsAI &amp; Postiz</span>
+  </footer>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>

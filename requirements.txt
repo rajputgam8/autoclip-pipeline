@@ -1,0 +1,7 @@
+# Core pipeline (lightweight, runs on any Python 3.10+)
+yt-dlp>=2025.1.15
+# Required for full YouTube support (JS challenges); keep aligned with yt-dlp.
+yt-dlp-ejs==0.8.0
+requests>=2.31
+PyYAML>=6.0
+python-dotenv>=1.0

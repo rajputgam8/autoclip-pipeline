@@ -1,0 +1,8 @@
+# Full ClipsAI clipping engine (recommended: Python 3.10 or 3.11, CPU is fine).
+# This pulls in torch, whisperx, pyannote, mediapipe and opencv (~3-4 GB).
+-r requirements.txt
+clipsai>=0.2.1
+whisperx @ git+https://github.com/m-bain/whisperx.git
+
+# Optional lightweight transcription fallback (much smaller than ClipsAI).
+# faster-whisper>=1.1.0

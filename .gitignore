@@ -1,0 +1,16 @@
+.env
+*.local.yaml
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+data/
+work/
+*.egg-info/
+.DS_Store
+
+webdata/
+config.yaml
+*.mp4
+*.wav
+*.ass
