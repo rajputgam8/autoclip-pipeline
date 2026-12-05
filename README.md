@@ -1,5 +1,12 @@
 # AutoClip Pipeline
 
+[![Python](https://img.shields.io/badge/python-3.10%20%7C%203.11-blue.svg)](https://www.python.org/)
+[![License: MIT](https://img.shields.io/badge/license-MIT-green.svg)](LICENSE)
+[![Tests](https://img.shields.io/badge/tests-pytest-brightgreen.svg)](tests/)
+[![PRs welcome](https://img.shields.io/badge/PRs-welcome-ff69b4.svg)](https://github.com/rajputgam8/autoclip-pipeline/pulls)
+
+**Turn any long video into vertical, captioned, ready-to-post YouTube Shorts — automatically.** One command downloads the source, finds the best moments, reframes to 9:16, burns word-synced captions and publishes to YouTube, TikTok and Instagram.
+
 An automated **download → clip → reframe → caption → publish** pipeline built on three open-source projects:
 
 | Stage | Project | Role in this repo |
@@ -23,6 +30,36 @@ It adds the glue those projects do not ship: a normalized transcript layer, word
                                           ┌────────────────────────────▼────────────┐
                                           │  Postiz public API  →  social platforms  │
                                           └─────────────────────────────────────────┘
+```
+
+## Demo
+
+![AutoClip Pipeline demo](docs/demo.svg)
+
+From a single URL to a framed, captioned vertical clip:
+
+```bash
+$ python -m autoclip run --source "https://youtu.be/XXXX" --limit 2
+```
+
+| Before | After |
+| --- | --- |
+| 16:9 long-form video | 1080×1920 vertical clip |
+| No captions | Word-synced kinetic ASS captions |
+| Manual trimming | AI-detected clip boundaries |
+| Upload by hand | Auto-scheduled via Postiz |
+
+> Record your own run and drop the GIF at `docs/demo.gif`, then swap the image
+> above to `docs/demo.gif` for an even stronger demo.
+
+### Sample output tree
+
+```
+work/rendered/<source_id>/
+├── <id>_clip01.mp4     # 1080×1920, burned captions, loudness-normalized
+├── <id>_clip01.jpg     # auto thumbnail for the platform preview
+├── <id>_clip01.ass     # the subtitle file, reusable elsewhere
+└── manifest.json       # clip boundaries, transcript, metadata
 ```
 
 ## Why a fallback engine exists
